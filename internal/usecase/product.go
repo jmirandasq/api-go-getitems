@@ -1,0 +1,23 @@
+package usecase
+
+import (
+	"api-go-getitems/internal/domain"
+	"log"
+)
+
+type ProductUseCase struct {
+	productRepo domain.ProductRepository
+}
+
+func NewProductUseCase(repo domain.ProductRepository) *ProductUseCase {
+	return &ProductUseCase{productRepo: repo}
+}
+func (p *ProductUseCase) GetProducts() ([]domain.Product, error) {
+	products, err := p.productRepo.Get()
+	if err != nil {
+		log.Printf("Error getting products: %v", err)
+		return nil, err
+	}
+
+	return products, nil
+}
