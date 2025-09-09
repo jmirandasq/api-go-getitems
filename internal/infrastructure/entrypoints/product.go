@@ -1,4 +1,4 @@
-package handler
+package entrypoints
 
 import (
 	"api-go-getitems/internal/domain"

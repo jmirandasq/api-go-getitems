@@ -1,4 +1,4 @@
-package storage
+package persistence
 
 import (
 	"api-go-getitems/internal/domain"
@@ -15,7 +15,7 @@ func NewJSONStorage(filePath string) *JSONStorage {
 	return &JSONStorage{FilePath: filePath}
 }
 
-func (s *JSONStorage) Get() ([]domain.Product, error) {
+func (s *JSONStorage) Get() (map[string]domain.Product, error) {
 	file, err := os.Open(s.FilePath)
 	if err != nil {
 		log.Printf("Error opening file: %v", err)
@@ -23,7 +23,7 @@ func (s *JSONStorage) Get() ([]domain.Product, error) {
 	}
 	defer file.Close()
 
-	var products []domain.Product
+	var products map[string]domain.Product
 	decoder := json.NewDecoder(file)
 	if err := decoder.Decode(&products); err != nil {
 		log.Printf("Error decoding JSON: %v", err)

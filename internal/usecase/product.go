@@ -12,7 +12,7 @@ type ProductUseCase struct {
 func NewProductUseCase(repo domain.ProductRepository) *ProductUseCase {
 	return &ProductUseCase{productRepo: repo}
 }
-func (p *ProductUseCase) GetProducts() ([]domain.Product, error) {
+func (p *ProductUseCase) GetProducts() (map[string]domain.Product, error) {
 	products, err := p.productRepo.Get()
 	if err != nil {
 		log.Printf("Error getting products: %v", err)
