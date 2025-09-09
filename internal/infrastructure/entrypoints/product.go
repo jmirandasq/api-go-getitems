@@ -24,3 +24,20 @@ func (h *ProductHandler) GetProducts(c *gin.Context) {
 
 	c.JSON(200, products)
 }
+
+func (h *ProductHandler) GetProductsByIDs(c *gin.Context) {
+	var ids []string
+	if err := c.ShouldBindJSON(&ids); err != nil {
+		c.JSON(400, gin.H{"error": "Invalid JSON format"})
+		return
+	}
+
+	products, err := h.productService.GetProductsByIDs(ids)
+	if err != nil {
+		log.Printf("Error getting products by IDs: %v", err)
+		c.JSON(500, gin.H{"error": "Internal Server Error"})
+		return
+	}
+
+	c.JSON(200, products)
+}

@@ -17,6 +17,7 @@ func main() {
 	})
 
 	router.GET("/products", entrypoints.NewProductHandler(useCase).GetProducts)
+	router.POST("/productsByIDs", entrypoints.NewProductHandler(useCase).GetProductsByIDs)
 
 	router.Run()
 }

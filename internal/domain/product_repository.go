@@ -1,5 +1,6 @@
 package domain
 
 type ProductRepository interface {
-	Get() (map[string]Product, error)
+	GetProducts() (map[string]Product, error)
+	GetProductsByIDs(ids []string) ([]Product, error)
 }
