@@ -1,5 +1,6 @@
 {
   "1": {
+    "id": 1,
     "name": "Producto 1",
     "image_url": "http://example.com/prod1.jpg",
     "description": "Descripción del producto 1",
@@ -12,6 +13,7 @@
     }
   },
   "2": {
+    "id": 2,
     "name": "Producto 2",
     "image_url": "http://example.com/prod2.jpg",
     "description": "Descripción del producto 2",
@@ -23,16 +25,17 @@
       "weight_unit": "kg"
     }
   },
-    "3": {
-        "name": "Producto 3",
-        "image_url": "http://example.com/prod3.jpg",
-        "description": "Descripción del producto 3",
-        "price": 399.99,
-        "rating": 3.5,
-        "specifications": {
-        "color": "Azul",
-        "weight": 1.5,
-        "weight_unit": "kg"
-        }
+  "3": {
+    "id": 3,
+    "name": "Producto 3",
+    "image_url": "http://example.com/prod3.jpg",
+    "description": "Descripción del producto 3",
+    "price": 399.99,
+    "rating": 3.5,
+    "specifications": {
+      "color": "Azul",
+      "weight": 1.5,
+      "weight_unit": "kg"
     }
+  }
 }
