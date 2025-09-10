@@ -1,5 +1,6 @@
 package domain
 
 type ProductService interface {
-	GetProducts() ([]Product, error)
+	GetProducts() (map[string]Product, error)
+	GetProductsByIDs(ids []string) ([]Product, error)
 }
