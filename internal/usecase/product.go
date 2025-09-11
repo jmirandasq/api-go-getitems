@@ -17,8 +17,7 @@ func NewProductUseCase(repo domain.ProductRepository) *ProductUseCase {
 }
 // GetProductsByIDs implementa la lógica de negocio para obtener productos
 // Valida los IDs de entrada y delega la persistencia al repositorio
-func (p *ProductUseCase) GetProductsByIDs(ids []string) ([]domain.Product, error) {
-	ctx := context.Background()
+func (p *ProductUseCase) GetProductsByIDs(ctx context.Context, ids []string) ([]domain.Product, error) {
 
 	logger.Debug(ctx, "Starting product validation and retrieval",
 		"ids_count", len(ids),
@@ -46,7 +45,7 @@ func (p *ProductUseCase) GetProductsByIDs(ids []string) ([]domain.Product, error
 	)
 
 	// Delegar al repositorio para obtener datos
-	products, err := p.productRepo.GetProductsByIDs(ids)
+	products, err := p.productRepo.GetProductsByIDs(ctx, ids)
 	if err != nil {
 		var appErr *domain.AppError
 		if errors.As(err, &appErr) {

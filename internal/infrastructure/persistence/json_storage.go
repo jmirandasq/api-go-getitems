@@ -19,8 +19,7 @@ func NewJSONStorage(filePath string) *JSONStorage {
 
 // getProducts carga y parsea el archivo JSON de productos
 // TODO: Implementar cache en memoria para evitar lecturas repetidas del archivo
-func (s *JSONStorage) getProducts() (map[string]domain.Product, error) {
-	ctx := context.Background()
+func (s *JSONStorage) getProducts(ctx context.Context) (map[string]domain.Product, error) {
 	startTime := time.Now()
 
 	logger.Debug(ctx, "Opening product file",
@@ -58,14 +57,13 @@ func (s *JSONStorage) getProducts() (map[string]domain.Product, error) {
 }
 // GetProductsByIDs implementa la interfaz ProductRepository
 // Busca productos por sus IDs en el archivo JSON y retorna los encontrados
-func (s *JSONStorage) GetProductsByIDs(ids []string) ([]domain.Product, error) {
-	ctx := context.Background()
+func (s *JSONStorage) GetProductsByIDs(ctx context.Context, ids []string) ([]domain.Product, error) {
 
 	logger.Debug(ctx, "Fetching products by IDs",
 		"requested_ids_count", len(ids),
 	)
 
-	productsInFile, err := s.getProducts()
+	productsInFile, err := s.getProducts(ctx)
 	if err != nil {
 		return nil, err
 	}

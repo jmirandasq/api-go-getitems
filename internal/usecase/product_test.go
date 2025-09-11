@@ -3,6 +3,7 @@ package usecase
 import (
 	"api-go-getitems/internal/domain"
 	"api-go-getitems/internal/infrastructure/logger"
+	"context"
 	"errors"
 	"testing"
 )
@@ -19,7 +20,7 @@ type MockProductRepository struct {
 	errorToReturn error
 }
 
-func (m *MockProductRepository) GetProductsByIDs(ids []string) ([]domain.Product, error) {
+func (m *MockProductRepository) GetProductsByIDs(ctx context.Context, ids []string) ([]domain.Product, error) {
 	if m.shouldError {
 		return nil, m.errorToReturn
 	}
@@ -82,7 +83,8 @@ func TestProductUseCase_GetProductsByIDs_Success(t *testing.T) {
 	useCase := NewProductUseCase(mockRepo)
 
 	// Act
-	products, err := useCase.GetProductsByIDs([]string{"1", "2"})
+	ctx := context.Background()
+	products, err := useCase.GetProductsByIDs(ctx, []string{"1", "2"})
 
 	// Assert
 	if err != nil {
@@ -106,7 +108,8 @@ func TestProductUseCase_GetProductsByIDs_EmptyIDs(t *testing.T) {
 	useCase := NewProductUseCase(mockRepo)
 
 	// Act
-	products, err := useCase.GetProductsByIDs([]string{})
+	ctx := context.Background()
+	products, err := useCase.GetProductsByIDs(ctx, []string{})
 
 	// Assert
 	if err == nil {
@@ -135,7 +138,8 @@ func TestProductUseCase_GetProductsByIDs_InvalidID(t *testing.T) {
 	useCase := NewProductUseCase(mockRepo)
 
 	// Act
-	products, err := useCase.GetProductsByIDs([]string{"1", "", "2"})
+	ctx := context.Background()
+	products, err := useCase.GetProductsByIDs(ctx, []string{"1", "", "2"})
 
 	// Assert
 	if err == nil {
@@ -164,7 +168,8 @@ func TestProductUseCase_GetProductsByIDs_ProductNotFound(t *testing.T) {
 	useCase := NewProductUseCase(mockRepo)
 
 	// Act
-	products, err := useCase.GetProductsByIDs([]string{"1", "999", "2"})
+	ctx := context.Background()
+	products, err := useCase.GetProductsByIDs(ctx, []string{"1", "999", "2"})
 
 	// Assert
 	if err == nil {
@@ -196,7 +201,8 @@ func TestProductUseCase_GetProductsByIDs_RepositoryError(t *testing.T) {
 	useCase := NewProductUseCase(mockRepo)
 
 	// Act
-	products, err := useCase.GetProductsByIDs([]string{"1"})
+	ctx := context.Background()
+	products, err := useCase.GetProductsByIDs(ctx, []string{"1"})
 
 	// Assert
 	if err == nil {

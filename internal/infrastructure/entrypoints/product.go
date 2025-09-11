@@ -90,7 +90,7 @@ func (h *ProductHandler) GetProductsByIDs(c *gin.Context) {
 	)
 
 	// Delegar lógica de negocio al caso de uso
-	products, err := h.productService.GetProductsByIDs(ids)
+	products, err := h.productService.GetProductsByIDs(ctx, ids)
 	if err != nil {
 		h.handleError(c, err)
 		return
