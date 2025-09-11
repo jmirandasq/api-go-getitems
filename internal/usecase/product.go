@@ -54,6 +54,10 @@ func (p *ProductUseCase) GetProductsByIDs(ids []string) ([]domain.Product, error
 				"error_type", appErr.Type,
 				"error_message", appErr.Message,
 			)
+			// Si es error de productos no encontrados, retornar los productos encontrados
+			if appErr.Type == domain.ErrTypeProductNotFound {
+				return products, appErr.WithContext("use_case:get_products_by_ids")
+			}
 			return nil, appErr.WithContext("use_case:get_products_by_ids")
 		}
 		logger.Error(ctx, "Unexpected repository error",
