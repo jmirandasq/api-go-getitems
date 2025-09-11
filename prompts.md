@@ -62,7 +62,7 @@ README.md (breve):
 
 ## Decisiones de Performance
 
-### Prompt original:
+### Prompt:
 ```
 Documenta en technical-strategy.md la decisión de estructura de datos con esta informacion:
 Decision: `map[string]Product` vs `[]Product` para storage en memoria
@@ -70,7 +70,7 @@ Decision: `map[string]Product` vs `[]Product` para storage en memoria
 
 ## Containerización
 
-### Prompt mejorado:
+### Prompt:
 ```
 Crea documentacion de deployment completa:
 
@@ -94,7 +94,7 @@ Asegúrate de que ambas opciones (local/Docker) sean funcionales.
 
 ## Proceso Colaborativo
 
-### Prompt mejorado:
+### Prompt:
 ```
 Actualiza la sección "Integración con Herramientas GenAI" en technical-strategy.md para mostrar el rol de asistencia:
 
