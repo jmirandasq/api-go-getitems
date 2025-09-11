@@ -2,6 +2,21 @@
 
 API RESTful para obtener detalles de productos para comparación de artículos.
 
+## API Documentation
+
+📖 **OpenAPI Specification:** [`openapi.yaml`](./openapi.yaml)
+
+Para visualizar la documentación interactiva:
+```bash
+# Opción 1: Swagger UI online
+open https://editor.swagger.io/ 
+# Luego pegar el contenido de openapi.yaml
+
+# Opción 2: Con Docker
+docker run -p 8081:8080 -e SWAGGER_JSON=/openapi.yaml -v $(pwd)/openapi.yaml:/openapi.yaml swaggerapi/swagger-ui
+open http://localhost:8081
+```
+
 ## Endpoints
 
 ### `POST /productsByIDs`

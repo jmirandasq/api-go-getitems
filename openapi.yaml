@@ -1,0 +1,311 @@
+openapi: 3.0.3
+info:
+  title: Products Comparison API
+  description: |
+    API RESTful para obtener detalles de productos para funcionalidad de comparación de artículos.
+    
+    Características principales:
+    - Obtiene múltiples productos por IDs
+    - Manejo robusto de errores estructurados
+    - Logging estructurado con request tracing
+    - Arquitectura Clean Architecture
+  version: 1.0.0
+  contact:
+    name: API Support
+  license:
+    name: MIT
+
+servers:
+  - url: http://localhost:8080
+    description: Development server
+  - url: http://localhost:3000
+    description: Alternative development server
+
+paths:
+  /health:
+    get:
+      summary: Health Check
+      description: Endpoint para verificar el estado de la API
+      operationId: healthCheck
+      tags:
+        - Health
+      responses:
+        '200':
+          description: API funcionando correctamente
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "API is running."
+              example:
+                message: "API is running."
+
+  /productsByIDs:
+    post:
+      summary: Obtener productos por IDs
+      description: |
+        Obtiene detalles de múltiples productos por sus IDs para funcionalidad de comparación.
+        
+        **Comportamiento especial:**
+        - Si algunos productos no se encuentran, retorna los encontrados + error 404
+        - Si todos los productos se encuentran, retorna 200 con la lista completa
+        - Si ningún producto se encuentra, retorna error 404 con lista vacía
+      operationId: getProductsByIDs
+      tags:
+        - Products
+      requestBody:
+        required: true
+        description: Array de IDs de productos a obtener
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: string
+                pattern: '^[0-9]+$'
+                description: ID del producto (string numérico)
+              minItems: 1
+              maxItems: 100
+              example: ["1", "2", "3"]
+            examples:
+              basic:
+                summary: Ejemplo básico
+                value: ["1", "2"]
+              multiple:
+                summary: Múltiples productos
+                value: ["1", "2", "3", "4", "5"]
+              single:
+                summary: Un solo producto
+                value: ["1"]
+
+      responses:
+        '200':
+          description: Productos encontrados exitosamente
+          headers:
+            X-Request-ID:
+              description: ID único del request para tracing
+              schema:
+                type: string
+                example: "req_1757560717844801000"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Product'
+              example:
+                - id: "1"
+                  name: "Producto 1"
+                  image_url: "http://example.com/prod1.jpg"
+                  description: "Descripción del producto 1"
+                  price: 199.99
+                  rating: 4.5
+                  specifications:
+                    color: "Rojo"
+                    weight: 1.2
+                    weight_unit: "kg"
+                - id: "2"
+                  name: "Producto 2"
+                  image_url: "http://example.com/prod2.jpg"
+                  description: "Descripción del producto 2"
+                  price: 299.99
+                  rating: 5.5
+                  specifications:
+                    color: "Verde"
+                    weight: 2.2
+                    weight_unit: "kg"
+
+        '400':
+          description: Request inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                empty_request:
+                  summary: Request vacío
+                  value:
+                    error: "EMPTY_REQUEST"
+                    message: "Request body is empty"
+                invalid_json:
+                  summary: JSON inválido
+                  value:
+                    error: "INVALID_JSON"
+                    message: "Invalid JSON format"
+                    details: "invalid character 'x' looking for beginning of value"
+                invalid_product_id:
+                  summary: ID de producto inválido
+                  value:
+                    error: "INVALID_PRODUCT_ID"
+                    message: "Invalid product ID format"
+
+        '404':
+          description: Algunos o todos los productos no encontrados
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                partial_not_found:
+                  summary: Algunos productos no encontrados
+                  value:
+                    error: "PRODUCT_NOT_FOUND"
+                    message: "Products not found: [999, 888]"
+                    details: "missing_ids: [999, 888]"
+                all_not_found:
+                  summary: Todos los productos no encontrados
+                  value:
+                    error: "PRODUCT_NOT_FOUND"
+                    message: "Products not found: [999]"
+                    details: "missing_ids: [999]"
+
+        '500':
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                storage_error:
+                  summary: Error de almacenamiento
+                  value:
+                    error: "STORAGE_ERROR"
+                    message: "File not found"
+                file_corrupted:
+                  summary: Archivo corrupto
+                  value:
+                    error: "STORAGE_ERROR"
+                    message: "File is corrupted or unreadable"
+                internal_error:
+                  summary: Error inesperado
+                  value:
+                    error: "INTERNAL_SERVER_ERROR"
+                    message: "An unexpected error occurred"
+
+components:
+  schemas:
+    Product:
+      type: object
+      required:
+        - id
+        - name
+        - image_url
+        - description
+        - price
+        - rating
+        - specifications
+      properties:
+        id:
+          type: string
+          description: Identificador único del producto
+          pattern: '^[0-9]+$'
+          example: "1"
+        name:
+          type: string
+          description: Nombre del producto
+          minLength: 1
+          maxLength: 255
+          example: "Producto 1"
+        image_url:
+          type: string
+          format: uri
+          description: URL de la imagen del producto
+          example: "http://example.com/prod1.jpg"
+        description:
+          type: string
+          description: Descripción detallada del producto
+          minLength: 1
+          maxLength: 1000
+          example: "Descripción del producto 1"
+        price:
+          type: number
+          format: float
+          description: Precio del producto
+          minimum: 0
+          exclusiveMinimum: true
+          example: 199.99
+        rating:
+          type: number
+          format: float
+          description: Calificación del producto
+          minimum: 0
+          maximum: 5
+          example: 4.5
+        specifications:
+          $ref: '#/components/schemas/Specifications'
+
+    Specifications:
+      type: object
+      required:
+        - color
+        - weight
+        - weight_unit
+      properties:
+        color:
+          type: string
+          description: Color del producto
+          minLength: 1
+          maxLength: 50
+          example: "Rojo"
+        weight:
+          type: number
+          format: float
+          description: Peso del producto
+          minimum: 0
+          exclusiveMinimum: true
+          example: 1.2
+        weight_unit:
+          type: string
+          description: Unidad de peso
+          enum: ["g", "kg", "lb", "oz"]
+          example: "kg"
+
+    ErrorResponse:
+      type: object
+      required:
+        - error
+        - message
+      properties:
+        error:
+          type: string
+          description: Tipo de error
+          enum:
+            - "PRODUCT_NOT_FOUND"
+            - "INVALID_PRODUCT_ID"
+            - "EMPTY_REQUEST"
+            - "STORAGE_ERROR"
+            - "INVALID_JSON"
+            - "INTERNAL_SERVER_ERROR"
+          example: "PRODUCT_NOT_FOUND"
+        message:
+          type: string
+          description: Mensaje descriptivo del error
+          example: "Products not found: [999]"
+        details:
+          type: string
+          description: Información adicional sobre el error
+          example: "missing_ids: [999]"
+
+  parameters:
+    RequestID:
+      name: X-Request-ID
+      in: header
+      description: ID único para tracing del request
+      required: false
+      schema:
+        type: string
+        pattern: '^req_[0-9]+$'
+        example: "req_1757560717844801000"
+
+tags:
+  - name: Health
+    description: Endpoints de monitoreo y salud
+  - name: Products
+    description: Operaciones relacionadas con productos
+
+externalDocs:
+  description: Documentación técnica completa
+  url: ./technical-strategy.md
