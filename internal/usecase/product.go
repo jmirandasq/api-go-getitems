@@ -2,7 +2,8 @@ package usecase
 
 import (
 	"api-go-getitems/internal/domain"
-	"log"
+	"errors"
+	"strings"
 )
 
 type ProductUseCase struct {
@@ -12,20 +13,24 @@ type ProductUseCase struct {
 func NewProductUseCase(repo domain.ProductRepository) *ProductUseCase {
 	return &ProductUseCase{productRepo: repo}
 }
-func (p *ProductUseCase) GetProducts() (map[string]domain.Product, error) {
-	products, err := p.productRepo.GetProducts()
-	if err != nil {
-		log.Printf("Error getting products: %v", err)
-		return nil, err
+func (p *ProductUseCase) GetProductsByIDs(ids []string) ([]domain.Product, error) {
+
+	if len(ids) == 0 {
+		return nil, domain.ErrEmptyProductIDs
 	}
 
-	return products, nil
-}
+	for _, id := range ids {
+		if strings.TrimSpace(id) == "" {
+			return nil, domain.ErrInvalidProductID
+		}
+	}
 
-func (p *ProductUseCase) GetProductsByIDs(ids []string) ([]domain.Product, error) {
 	products, err := p.productRepo.GetProductsByIDs(ids)
 	if err != nil {
-		log.Printf("Error getting products by IDs: %v", err)
+		var appErr *domain.AppError
+		if errors.As(err, &appErr) {
+			return nil, appErr.WithContext("use_case:get_products_by_ids")
+		}
 		return nil, err
 	}
 

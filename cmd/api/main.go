@@ -16,7 +16,6 @@ func main() {
 		c.JSON(200, gin.H{"message": "API is running."})
 	})
 
-	router.GET("/products", entrypoints.NewProductHandler(useCase).GetProducts)
 	router.POST("/productsByIDs", entrypoints.NewProductHandler(useCase).GetProductsByIDs)
 
 	router.Run()
