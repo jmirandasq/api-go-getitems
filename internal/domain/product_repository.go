@@ -1,5 +1,7 @@
 package domain
 
+import "context"
+
 type ProductRepository interface {
-	GetProductsByIDs(ids []string) ([]Product, error)
+	GetProductsByIDs(ctx context.Context, ids []string) ([]Product, error)
 }
