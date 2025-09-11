@@ -2,9 +2,11 @@ package persistence
 
 import (
 	"api-go-getitems/internal/domain"
+	"api-go-getitems/internal/infrastructure/logger"
+	"context"
 	"encoding/json"
-	"log"
 	"os"
+	"time"
 )
 
 type JSONStorage struct {
@@ -16,9 +18,19 @@ func NewJSONStorage(filePath string) *JSONStorage {
 }
 
 func (s *JSONStorage) getProducts() (map[string]domain.Product, error) {
+	ctx := context.Background()
+	startTime := time.Now()
+
+	logger.Debug(ctx, "Opening product file",
+		"file_path", s.FilePath,
+	)
+
 	file, err := os.Open(s.FilePath)
 	if err != nil {
-		log.Printf("Error opening file: %v", err)
+		logger.Error(ctx, "Failed to open product file",
+			"file_path", s.FilePath,
+			"error", err.Error(),
+		)
 		return nil, domain.ErrProductFileNotFound
 	}
 	defer file.Close()
@@ -26,21 +38,37 @@ func (s *JSONStorage) getProducts() (map[string]domain.Product, error) {
 	var products map[string]domain.Product
 	decoder := json.NewDecoder(file)
 	if err := decoder.Decode(&products); err != nil {
-		log.Printf("Error decoding JSON: %v", err)
+		logger.Error(ctx, "Failed to decode JSON from product file",
+			"file_path", s.FilePath,
+			"error", err.Error(),
+		)
 		return nil, domain.ErrProductFileCorrupted
 	}
+
+	duration := time.Since(startTime)
+	logger.Debug(ctx, "Products loaded successfully",
+		"file_path", s.FilePath,
+		"products_count", len(products),
+		"duration_ms", duration.Milliseconds(),
+	)
 
 	return products, nil
 }
 func (s *JSONStorage) GetProductsByIDs(ids []string) ([]domain.Product, error) {
+	ctx := context.Background()
+
+	logger.Debug(ctx, "Fetching products by IDs",
+		"requested_ids_count", len(ids),
+	)
+
 	productsInFile, err := s.getProducts()
 	if err != nil {
-		log.Printf("Error getting products: %v", err)
 		return nil, err
 	}
 
 	var products = make([]domain.Product, 0, len(ids))
 	var notFoundIDs []string
+
 	for _, id := range ids {
 		value, exists := productsInFile[id]
 		if exists {
@@ -51,8 +79,16 @@ func (s *JSONStorage) GetProductsByIDs(ids []string) ([]domain.Product, error) {
 	}
 
 	if len(notFoundIDs) > 0 {
+		logger.Warn(ctx, "Some products not found",
+			"not_found_ids", notFoundIDs,
+			"found_products_count", len(products),
+		)
 		return products, domain.NewMultipleProductsNotFoundError(notFoundIDs)
 	}
+
+	logger.Info(ctx, "All products found successfully",
+		"products_count", len(products),
+	)
 
 	return products, nil
 }
