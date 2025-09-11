@@ -2,6 +2,7 @@ package domain
 
 import "fmt"
 
+// ErrorType define los tipos de errores de la aplicación para categorización
 type ErrorType string
 
 const (
@@ -12,6 +13,8 @@ const (
 	ErrTypeInvalidJSON      ErrorType = "INVALID_JSON"
 )
 
+// AppError estructura de error customizada para la aplicación
+// Implementa la interfaz error y proporciona información estructurada
 type AppError struct {
 	Type    ErrorType `json:"type"`
 	Message string    `json:"message"`
@@ -52,6 +55,8 @@ var (
 	}
 )
 
+// NewMultipleProductsNotFoundError crea un error cuando algunos productos no se encuentran
+// Incluye la lista de IDs faltantes para debugging
 func NewMultipleProductsNotFoundError(notFoundIDs []string) *AppError {
 	return &AppError{
 		Type:    ErrTypeProductNotFound,
@@ -61,12 +66,14 @@ func NewMultipleProductsNotFoundError(notFoundIDs []string) *AppError {
 	}
 }
 
+// WithDetails agrega detalles adicionales al error sin modificar el original
 func (e *AppError) WithDetails(details string) *AppError {
 	newErr := *e
 	newErr.Details = details
 	return &newErr
 }
 
+// WithContext agrega contexto de dónde ocurrió el error para tracing
 func (e *AppError) WithContext(ctx string) *AppError {
 	newErr := *e
 	if newErr.Details != "" {

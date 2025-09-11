@@ -12,6 +12,7 @@ import (
 )
 
 func main() {
+	// Configurar logging estructurado desde variables de entorno
 	logLevel := os.Getenv("LOG_LEVEL")
 	if logLevel == "" {
 		logLevel = "INFO"
@@ -24,15 +25,18 @@ func main() {
 		"log_level", logLevel,
 	)
 
+	// Inyección de dependencias: Repository -> UseCase -> Handler
 	repository := persistence.NewJSONStorage("internal/resources/products.json")
 	useCase := usecase.NewProductUseCase(repository)
 	router := gin.Default()
 
+	// Health check para monitoreo
 	router.GET("/health", func(c *gin.Context) {
 		logger.Info(c.Request.Context(), "Health check requested")
 		c.JSON(200, gin.H{"message": "API is running."})
 	})
 
+	// Endpoint principal: obtener productos por IDs para comparación
 	router.POST("/productsByIDs", entrypoints.NewProductHandler(useCase).GetProductsByIDs)
 
 	port := os.Getenv("PORT")

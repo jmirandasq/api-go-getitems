@@ -18,9 +18,11 @@ func NewProductHandler(service domain.ProductService) *ProductHandler {
 	return &ProductHandler{productService: service}
 }
 
+// handleError centraliza el manejo de errores y logging estructurado
 func (h *ProductHandler) handleError(c *gin.Context, err error) {
 	ctx := c.Request.Context()
 
+	// Verificar si es un error de aplicación customizado
 	var appErr *domain.AppError
 	if errors.As(err, &appErr) {
 		logger.Error(ctx, "Application error occurred",
@@ -39,6 +41,7 @@ func (h *ProductHandler) handleError(c *gin.Context, err error) {
 		return
 	}
 
+	// Error inesperado del sistema
 	logger.Error(ctx, "Unexpected error occurred",
 		"error", err.Error(),
 		"request_id", c.GetString("request_id"),
@@ -49,10 +52,13 @@ func (h *ProductHandler) handleError(c *gin.Context, err error) {
 		"message": "An unexpected error occurred",
 	})
 }
+// GetProductsByIDs maneja el endpoint principal para obtener productos por IDs
+// Acepta un array JSON de IDs y retorna los detalles de productos para comparación
 func (h *ProductHandler) GetProductsByIDs(c *gin.Context) {
 	ctx := c.Request.Context()
 	startTime := time.Now()
 
+	// Generar ID único para tracing de request
 	requestID := c.GetHeader("X-Request-ID")
 	if requestID == "" {
 		requestID = generateRequestID()
@@ -64,6 +70,7 @@ func (h *ProductHandler) GetProductsByIDs(c *gin.Context) {
 		"endpoint", "GetProductsByIDs",
 	)
 
+	// Validar formato JSON del request body
 	var ids []string
 	if err := c.ShouldBindJSON(&ids); err != nil {
 		logger.Warn(ctx, "Invalid JSON format received",
@@ -82,12 +89,14 @@ func (h *ProductHandler) GetProductsByIDs(c *gin.Context) {
 		"ids", ids,
 	)
 
+	// Delegar lógica de negocio al caso de uso
 	products, err := h.productService.GetProductsByIDs(ids)
 	if err != nil {
 		h.handleError(c, err)
 		return
 	}
 
+	// Logging de métricas de performance
 	duration := time.Since(startTime)
 	logger.Info(ctx, "Request completed successfully",
 		"request_id", requestID,
