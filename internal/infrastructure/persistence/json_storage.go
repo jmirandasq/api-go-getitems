@@ -17,6 +17,8 @@ func NewJSONStorage(filePath string) *JSONStorage {
 	return &JSONStorage{FilePath: filePath}
 }
 
+// getProducts carga y parsea el archivo JSON de productos
+// TODO: Implementar cache en memoria para evitar lecturas repetidas del archivo
 func (s *JSONStorage) getProducts() (map[string]domain.Product, error) {
 	ctx := context.Background()
 	startTime := time.Now()
@@ -54,6 +56,8 @@ func (s *JSONStorage) getProducts() (map[string]domain.Product, error) {
 
 	return products, nil
 }
+// GetProductsByIDs implementa la interfaz ProductRepository
+// Busca productos por sus IDs en el archivo JSON y retorna los encontrados
 func (s *JSONStorage) GetProductsByIDs(ids []string) ([]domain.Product, error) {
 	ctx := context.Background()
 
@@ -66,9 +70,11 @@ func (s *JSONStorage) GetProductsByIDs(ids []string) ([]domain.Product, error) {
 		return nil, err
 	}
 
+	// Preallocar slice con capacidad conocida para eficiencia
 	var products = make([]domain.Product, 0, len(ids))
 	var notFoundIDs []string
 
+	// Buscar cada ID solicitado en el mapa de productos
 	for _, id := range ids {
 		value, exists := productsInFile[id]
 		if exists {
@@ -78,6 +84,8 @@ func (s *JSONStorage) GetProductsByIDs(ids []string) ([]domain.Product, error) {
 		}
 	}
 
+	// Retornar error si algunos productos no fueron encontrados
+	// Pero incluir los productos que sí se encontraron
 	if len(notFoundIDs) > 0 {
 		logger.Warn(ctx, "Some products not found",
 			"not_found_ids", notFoundIDs,

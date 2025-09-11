@@ -15,6 +15,8 @@ type ProductUseCase struct {
 func NewProductUseCase(repo domain.ProductRepository) *ProductUseCase {
 	return &ProductUseCase{productRepo: repo}
 }
+// GetProductsByIDs implementa la lógica de negocio para obtener productos
+// Valida los IDs de entrada y delega la persistencia al repositorio
 func (p *ProductUseCase) GetProductsByIDs(ids []string) ([]domain.Product, error) {
 	ctx := context.Background()
 
@@ -22,11 +24,13 @@ func (p *ProductUseCase) GetProductsByIDs(ids []string) ([]domain.Product, error
 		"ids_count", len(ids),
 	)
 
+	// Validar que se proporcionen IDs
 	if len(ids) == 0 {
 		logger.Warn(ctx, "Empty product IDs received")
 		return nil, domain.ErrEmptyProductIDs
 	}
 
+	// Validar formato de cada ID
 	for i, id := range ids {
 		if strings.TrimSpace(id) == "" {
 			logger.Warn(ctx, "Invalid product ID found",
@@ -41,6 +45,7 @@ func (p *ProductUseCase) GetProductsByIDs(ids []string) ([]domain.Product, error
 		"valid_ids_count", len(ids),
 	)
 
+	// Delegar al repositorio para obtener datos
 	products, err := p.productRepo.GetProductsByIDs(ids)
 	if err != nil {
 		var appErr *domain.AppError
